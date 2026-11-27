@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aarav Mehta | Creative Developer & UI/UX Architect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#07090E',
+                        slateDark: '#0F131C',
+                        accentCyan: '#00F0FF',
+                        accentPurple: '#8B5CF6',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            overflow-x: hidden;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #07090E;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1E293B;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00F0FF;
+        }
+        /* Glassmorphism Utilities */
+        .glass {
+            background: rgba(15, 19, 28, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        html:not(.dark) .glass {
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(15, 23, 42, 0.08);
+        }
+        /* Reveal Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* Typing Cursor */
+        .cursor-blink {
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        /* 3D Card Tilt */
+        .tilt-card {
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out, box-shadow 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-obsidian dark:text-slate-100 transition-colors duration-300 selection:bg-accentCyan selection:text-obsidian">
+
+    <!-- Interactive Background Canvas -->
+    <canvas id="bg-canvas" class="fixed inset-0 pointer-events-none z-0 opacity-60 dark:opacity-80"></canvas>
+
+    <!-- Ambient Glow Orbs -->
+    <div class="fixed top-[-10%] left-[-10%] w-[40vw] h-[40vw] rounded-full bg-accentPurple/15 blur-[120px] pointer-events-none z-0 animate-pulse-slow"></div>
+    <div class="fixed bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] rounded-full bg-accentCyan/15 blur-[120px] pointer-events-none z-0 animate-pulse-slow"></div>
+
+    <!-- Navigation -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 py-4">
+        <div class="max-w-6xl mx-auto px-6 flex items-center justify-between">
+            <a href="#" class="font-display font-bold text-2xl tracking-tight flex items-center gap-2 group">
+                <span class="w-8 h-8 rounded-lg bg-gradient-to-tr from-accentCyan to-accentPurple flex items-center justify-center text-obsidian font-bold text-lg group-hover:rotate-12 transition-transform">A</span>
+                <span>Aarav<span class="text-accentCyan">.</span></span>
+            </a>
+
+            <!-- Desktop Nav -->
+            <nav class="hidden md:flex items-center gap-8 glass px-6 py-2.5 rounded-full text-sm font-medium">
+                <a href="#about" class="hover:text-accentCyan transition-colors">About</a>
+                <a href="#skills" class="hover:text-accentCyan transition-colors">Skills</a>
+                <a href="#projects" class="hover:text-accentCyan transition-colors">Projects</a>
+                <a href="#contact" class="hover:text-accentCyan transition-colors">Contact</a>
+            </nav>
+
+            <!-- Actions -->
+            <div class="flex items-center gap-3">
+                <button id="theme-toggle" aria-label="Toggle Theme" class="p-2.5 rounded-full glass hover:border-accentCyan/50 transition-all">
+                    <!-- Sun Icon -->
+                    <svg id="sun-icon" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <!-- Moon Icon -->
+                    <svg id="moon-icon" class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                </button>
+                <a href="#contact" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-accentCyan to-accentPurple text-obsidian font-semibold text-sm hover:opacity-90 transition-opacity shadow-lg shadow-accentCyan/20">
+                    Hire Me
+                </a>
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" class="md:hidden p-2.5 rounded-full glass">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden glass mx-6 mt-3 rounded-2xl p-5 flex flex-col gap-4 text-sm font-medium">
+            <a href="#about" class="mobile-link hover:text-accentCyan">About</a>
+            <a href="#skills" class="mobile-link hover:text-accentCyan">Skills</a>
+            <a href="#projects" class="mobile-link hover:text-accentCyan">Projects</a>
+            <a href="#contact" class="mobile-link hover:text-accentCyan">Contact</a>
+        </div>
+    </header>
+
+    <main class="relative z-10">
+        <!-- Hero Section -->
+        <section class="min-h-screen flex items-center pt-24 pb-16 px-6">
+            <div class="max-w-6xl mx-auto w-full grid lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass text-xs font-medium text-accentCyan border border-accentCyan/30">
+                        <span class="w-2 h-2 rounded-full bg-accentCyan animate-ping"></span>
+                        Available for Freelance & Full-Time Roles
+                    </div>
+                    
+                    <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1]">
+                        Crafting digital <br>
+                        <span class="bg-gradient-to-r from-accentCyan via-blue-400 to-accentPurple bg-clip-text text-transparent">experiences</span> that <br>
+                        <span id="typewriter" class="text-slate-900 dark:text-white"></span><span class="cursor-blink text-accentCyan">|</span>
+                    </h1>
+
+                    <p class="text-slate-600 dark:text-slate-400 text-lg max-w-xl leading-relaxed">
+                        Hi, I'm <strong class="text-slate-900 dark:text-white font-semibold">Aarav Mehta</strong> — a Full-Stack Creative Developer based in Bengaluru. I blend clean engineering with motion design to build fast, memorable web applications.
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-4 pt-2">
+                        <a href="#projects" class="px-7 py-3.5 rounded-full bg-slate-900 text-white dark:bg-white dark:text-obsidian font-semibold text-sm hover:scale-105 transition-transform flex items-center gap-2 shadow-xl">
+                            Explore Work
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        </a>
+                        <a href="#contact" class="px-7 py-3.5 rounded-full glass font-semibold text-sm hover:border-accentCyan/60 transition-colors">
+                            Get in Touch
+                        </a>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="grid grid-cols-3 gap-6 pt-8 border-t border-slate-200 dark:border-slate-800/80 max-w-md">
+                        <div>
+                            <div class="font-display text-3xl font-bold text-slate-900 dark:text-white">4+</div>
+                            <div class="text-xs text-slate-500 uppercase tracking-wider mt-1">Years Exp.</div>
+                        </div>
+                        <div>
+                            <div class="font-display text-3xl font-bold text-slate-900 dark:text-white">32+</div>
+                            <div class="text-xs text-slate-500 uppercase tracking-wider mt-1">Projects Shipped</div>
+                        </div>
+                        <div>
+                            <div class="font-display text-3xl font-bold text-slate-900 dark:text-white">99%</div>
+                            <div class="text-xs text-slate-500 uppercase tracking-wider mt-1">Client Satisfaction</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Visual Card -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div class="tilt-card relative w-full max-w-md glass rounded-3xl p-6 shadow-2xl border border-white/10 animate-float">
+                        <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+                            <div class="flex gap-2">
+                                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                                <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                            </div>
+                            <span class="text-xs font-mono text-slate-400">developer.config.ts</span>
+                        </div>
+                        <pre class="mt-4 text-xs sm:text-sm font-mono leading-relaxed overflow-x-auto text-slate-700 dark:text-slate-300"><code><span class="text-accentPurple">const</span> <span class="text-accentCyan">aarav</span> = {
+  role: <span class="text-emerald-400">'Creative Full-Stack Dev'</span>,
+  location: <span class="text-emerald-400">'Bengaluru, India'</span>,
+  stack: [
+    <span class="text-amber-300">'React'</span>, <span class="text-amber-300">'Next.js'</span>,
+    <span class="text-amber-300">'TypeScript'</span>, <span class="text-amber-300">'Node.js'</span>
+  ],
+  passion: <span class="text-emerald-400">'Micro-interactions & UI'</span>,
+  coffeeLevel: <span class="text-rose-400">Infinity</span>
+};</code></pre>
+                        <div class="mt-6 p-4 rounded-2xl bg-gradient-to-r from-accentCyan/10 to-accentPurple/10 border border-accentCyan/20 flex items-center justify-between">
+                            <div>
+                                <div class="text-xs text-slate-400">Current Focus</div>
+                                <div class="text-sm font-semibold mt-0.5">AI-Powered Web Interfaces</div>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-accentCyan/20 text-accentCyan text-xs font-mono">2026</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About & Journey Section -->
+        <section id="about" class="py-24 px-6">
+            <div class="max-w-6xl mx-auto reveal">
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-4">
+                    <div>
+                        <span class="text-accentCyan font-mono text-sm tracking-wider uppercase">// 01. About Me</span>
+                        <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2">Engineering meets aesthetics.</h2>
+                    </div>
+                    <p class="text-slate-600 dark:text-slate-400 max-w-md text-sm">
+                        I obsess over frame rates, accessible markup, and subtle animations that make software feel alive.
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Bio Card -->
+                    <div class="glass rounded-3xl p-8 space-y-5">
+                        <h3 class="font-display text-xl font-bold">My Philosophy</h3>
+                        <p class="text-slate-600 dark:text-slate-400 leading-relaxed text-sm sm:text-base">
+                            Great digital products sit at the intersection of solid architecture and intuitive human design. Over the past four years, I've helped startups and global brands turn complex workflows into effortless web experiences.
+                        </p>
+                        <p class="text-slate-600 dark:text-slate-400 leading-relaxed text-sm sm:text-base">
+                            When I'm not pushing commits or tweaking bezier curves, you'll find me exploring specialty coffee roasters, contributing to open-source UI libraries, or experimenting with WebGL shaders.
+                        </p>
+                        <div class="pt-3 flex flex-wrap gap-2">
+                            <span class="px-3 py-1 rounded-full text-xs glass">System Architecture</span>
+                            <span class="px-3 py-1 rounded-full text-xs glass">Design Systems</span>
+                            <span class="px-3 py-1 rounded-full text-xs glass">Performance Optimization</span>
+                        </div>
+                    </div>
+
+                    <!-- Experience Timeline -->
+                    <div class="glass rounded-3xl p-8">
+                        <h3 class="font-display text-xl font-bold mb-6">Experience</h3>
+                        <div class="space-y-6 border-l-2 border-slate-200 dark:border-slate-800 pl-6 ml-2">
+                            <div class="relative">
+                                <span class="w-3 h-3 rounded-full bg-accentCyan absolute -left-[31px] top-1.5 ring-4 ring-obsidian"></span>
+                                <div class="text-xs font-mono text-accentCyan">2024 — Present</div>
+                                <h4 class="font-semibold text-base mt-0.5">Senior Frontend Engineer · NovaLabs</h4>
+                                <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Leading design system architecture and real-time analytics dashboards used by 150k+ daily users.</p>
+                            </div>
+                            <div class="relative">
+                                <span class="w-3 h-3 rounded-full bg-accentPurple absolute -left-[31px] top-1.5 ring-4 ring-obsidian"></span>
+                                <div class="text-xs font-mono text-accentPurple">2022 — 2024</div>
+                                <h4 class="font-semibold text-base mt-0.5">Full-Stack Developer · PixelCraft Studio</h4>
+                                <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Built interactive e-commerce storefronts and custom SaaS MVPs with Next.js, Node, and PostgreSQL.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Skills Section -->
+        <section id="skills" class="py-24 px-6">
+            <div class="max-w-6xl mx-auto reveal">
+                <div class="mb-12">
+                    <span class="text-accentCyan font-mono text-sm tracking-wider uppercase">// 02. Tech Stack</span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2">Tools & Technologies</h2>
+                </div>
+
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6" id="skills-grid">
+                    <!-- Populated via JS for interactive hover & proficiency bars -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Filterable Projects Section -->
+        <section id="projects" class="py-24 px-6">
+            <div class="max-w-6xl mx-auto reveal">
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+                    <div>
+                        <span class="text-accentCyan font-mono text-sm tracking-wider uppercase">// 03. Selected Work</span>
+                        <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2">Featured Projects</h2>
+                    </div>
+
+                    <!-- Filter Buttons -->
+                    <div class="flex flex-wrap gap-2 glass p-1.5 rounded-full self-start">
+                        <button class="filter-btn active px-4 py-1.5 rounded-full text-xs font-semibold bg-accentCyan text-obsidian transition-all" data-filter="all">All</button>
+                        <button class="filter-btn px-4 py-1.5 rounded-full text-xs font-semibold hover:text-accentCyan transition-all" data-filter="web">Web Apps</button>
+                        <button class="filter-btn px-4 py-1.5 rounded-full text-xs font-semibold hover:text-accentCyan transition-all" data-filter="ai">AI & Data</button>
+                        <button class="filter-btn px-4 py-1.5 rounded-full text-xs font-semibold hover:text-accentCyan transition-all" data-filter="ui">UI / Design</button>
+                    </div>
+                </div>
+
+                <!-- Projects Grid -->
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="projects-grid">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="py-24 px-6">
+            <div class="max-w-4xl mx-auto reveal">
+                <div class="glass rounded-3xl p-8 sm:p-12 border border-white/10 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-accentCyan/10 blur-[80px] pointer-events-none"></div>
+
+                    <div class="text-center max-w-xl mx-auto mb-10">
+                        <span class="text-accentCyan font-mono text-sm tracking-wider uppercase">// 04. Let's Collaborate</span>
+                        <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2">Have an idea in mind?</h2>
+                        <p class="text-slate-600 dark:text-slate-400 text-sm mt-3">
+                            Whether you need a full-stack web application, an interactive landing page, or technical consulting — drop a message below.
+                        </p>
+                    </div>
+
+                    <form id="contact-form" class="space-y-5">
+                        <div class="grid sm:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-2">Your Name</label>
+                                <input type="text" required placeholder="Rohan Sharma" class="w-full px-4 py-3 rounded-xl bg-white/50 dark:bg-obsidian/70 border border-slate-300 dark:border-slate-800 focus:border-accentCyan focus:outline-none text-sm transition-colors">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-2">Email Address</label>
+                                <input type="email" required placeholder="rohan@example.com" class="w-full px-4 py-3 rounded-xl bg-white/50 dark:bg-obsidian/70 border border-slate-300 dark:border-slate-800 focus:border-accentCyan focus:outline-none text-sm transition-colors">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-2">Project Details</label>
+                            <textarea rows="4" required placeholder="Tell me about your timeline, goals, and vision..." class="w-full px-4 py-3 rounded-xl bg-white/50 dark:bg-obsidian/70 border border-slate-300 dark:border-slate-800 focus:border-accentCyan focus:outline-none text-sm transition-colors"></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-accentCyan to-accentPurple text-obsidian font-bold text-sm hover:opacity-95 transition-opacity shadow-lg shadow-accentCyan/20">
+                            Send Message
+                        </button>
+                    </form>
+
+                    <!-- Toast Feedback -->
+                    <div id="form-toast" class="hidden mt-5 p-4 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-sm text-center font-medium">
+                        Message received! I'll get back to you within 24 hours.
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 border-t border-slate-200 dark:border-slate-800/80 py-8 px-6 text-sm text-slate-500">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>© 2026 Aarav Mehta. Crafted with precision.</div>
+            <div class="flex items-center gap-6">
+                <a href="#" class="hover:text-accentCyan transition-colors">GitHub</a>
+                <a href="#" class="hover:text-accentCyan transition-colors">LinkedIn</a>
+                <a href="#" class="hover:text-accentCyan transition-colors">X / Twitter</a>
+                <a href="#" class="hover:text-accentCyan transition-colors">Dribbble</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Project Case Study Modal -->
+    <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass max-w-xl w-full rounded-3xl p-6 sm:p-8 relative border border-white/15 shadow-2xl transform transition-all">
+            <button id="close-modal" class="absolute top-5 right-5 p-2 rounded-full hover:bg-white/10 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <span id="modal-category" class="text-xs font-mono text-accentCyan uppercase tracking-wider"></span>
+            <h3 id="modal-title" class="font-display text-2xl font-bold mt-1"></h3>
+            <p id="modal-desc" class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed mt-4"></p>
+            <div class="mt-6">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Technologies Used</div>
+                <div id="modal-tags" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div class="mt-8 flex gap-3">
+                <a href="#contact" id="modal-cta" class="flex-1 py-3 rounded-xl bg-accentCyan text-obsidian font-semibold text-sm text-center hover:opacity-90 transition-opacity">Request Live Demo</a>
+                <button id="modal-close-btn" class="px-5 py-3 rounded-xl glass text-sm font-medium hover:border-white/30">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Theme Toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        const htmlEl = document.documentElement;
+        themeToggle.addEventListener('click', () => {
+            htmlEl.classList.toggle('dark');
+        });
+
+        // 2. Mobile Menu Toggle
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // 3. Typewriter Effect
+        const phrases = ['convert users.', 'delight senses.', 'scale effortlessly.', 'stand apart.'];
+        let phraseIdx = 0, charIdx = 0, isDeleting = false;
+        const typeTarget = document.getElementById('typewriter');
+
+        function typeLoop() {
+            const current = phrases[phraseIdx];
+            typeTarget.textContent = isDeleting 
+                ? current.substring(0, charIdx--) 
+                : current.substring(0, charIdx++);
+
+            let speed = isDeleting ? 45 : 95;
+            if (!isDeleting && charIdx === current.length + 1) {
+                speed = 1800;
+                isDeleting = true;
+            } else if (isDeleting && charIdx === 0) {
+                isDeleting = false;
+                phraseIdx = (phraseIdx + 1) % phrases.length;
+                speed = 400;
+            }
+            setTimeout(typeLoop, speed);
+        }
+        typeLoop();
+
+        // 4. Skills Data & Rendering
+        const skills = [
+            { name: 'Frontend Architecture', level: 96, tools: 'React, Next.js, TypeScript, Tailwind CSS', color: 'from-cyan-400 to-blue-500' },
+            { name: 'Motion & Creative Dev', level: 90, tools: 'GSAP, Framer Motion, HTML5 Canvas, Three.js', color: 'from-purple-400 to-pink-500' },
+            { name: 'Backend & APIs', level: 88, tools: 'Node.js, Python, GraphQL, PostgreSQL', color: 'from-emerald-400 to-teal-500' },
+            { name: 'UI/UX & Prototyping', level: 92, tools: 'Figma, Design Systems, Accessibility (WCAG)', color: 'from-amber-400 to-orange-500' }
+        ];
+
+        const skillsGrid = document.getElementById('skills-grid');
+        skills.forEach(skill => {
+            const card = document.createElement('div');
+            card.className = 'glass rounded-2xl p-6 hover:-translate-y-1.5 transition-transform duration-300';
+            card.innerHTML = `
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="font-display font-bold text-base">${skill.name}</h3>
+                    <span class="text-xs font-mono text-accentCyan">${skill.level}%</span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-4 leading-relaxed">${skill.tools}</p>
+                <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r ${skill.color} rounded-full" style="width: ${skill.level}%"></div>
+                </div>
+            `;
+            skillsGrid.appendChild(card);
+        });
+
+        // 5. Projects Data, Filtering & Modal
+        const projects = [
+            {
+                title: 'PulseMetrics AI',
+                category: 'ai',
+                categoryLabel: 'AI & Analytics',
+                summary: 'Real-time SaaS revenue intelligence dashboard with predictive churn modeling.',
+                details: 'Engineered a low-latency analytics workspace handling 2M+ daily events. Built custom interactive charts, natural-language SQL querying, and automated anomaly alerts.',
+                tags: ['Next.js', 'TypeScript', 'Python', 'Tailwind'],
+                gradient: 'from-cyan-500/20 via-blue-600/20 to-purple-600/20'
+            },
+            {
+                title: 'Kinetix Commerce',
+                category: 'web',
+                categoryLabel: 'Web Application',
+                summary: 'Headless luxury sneaker storefront with sub-second page transitions.',
+                details: 'Designed and developed a headless storefront achieving a 99 Lighthouse performance score, featuring 360-degree product inspection and instant UPI/card checkout flows.',
+                tags: ['React', 'Node.js', 'GraphQL', 'Stripe'],
+                gradient: 'from-purple-500/20 via-pink-600/20 to-rose-600/20'
+            },
+            {
+                title: 'Aether Design System',
+                category: 'ui',
+                categoryLabel: 'UI / Design System',
+                summary: '45+ accessible, themeable UI primitives built for enterprise fintech teams.',
+                details: 'Created a multi-brand component library complete with automated Figma token syncing, keyboard navigation, and comprehensive Storybook documentation.',
+                tags: ['Figma', 'React', 'ARIA', 'CSS Variables'],
+                gradient: 'from-emerald-500/20 via-teal-600/20 to-cyan-600/20'
+            }
+        ];
+
+        const projectsGrid = document.getElementById('projects-grid');
+        const modal = document.getElementById('project-modal');
+
+        function renderProjects(filter = 'all') {
+            projectsGrid.innerHTML = '';
+            const filtered = filter === 'all' ? projects : projects.filter(p => p.category === filter);
+
+            filtered.forEach((proj, idx) => {
+                const card = document.createElement('div');
+                card.className = 'tilt-card glass rounded-3xl overflow-hidden flex flex-col justify-between group cursor-pointer border border-white/10';
+                card.innerHTML = `
+                    <div>
+                        <div class="h-44 bg-gradient-to-br ${proj.gradient} p-6 flex flex-col justify-between relative overflow-hidden">
+                            <span class="self-start px-3 py-1 rounded-full glass text-[11px] font-mono text-accentCyan">${proj.categoryLabel}</span>
+                            <div class="font-display text-2xl font-bold tracking-tight group-hover:translate-x-1 transition-transform">${proj.title}</div>
+                        </div>
+                        <div class="p-6">
+                            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${proj.summary}</p>
+                            <div class="flex flex-wrap gap-2 mt-4">
+                                ${proj.tags.map(t => `<span class="text-[11px] font-mono px-2.5 py-1 rounded-md bg-slate-200/70 dark:bg-white/5">${t}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-6 pb-6 pt-2 flex items-center justify-between text-xs font-semibold text-accentCyan">
+                        <span>View Case Study</span>
+                        <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </div>
+                `;
+                card.addEventListener('click', () => openModal(proj));
+                attachTilt(card);
+                projectsGrid.appendChild(card);
+            });
+        }
+
+        function openModal(proj) {
+            document.getElementById('modal-category').textContent = proj.categoryLabel;
+            document.getElementById('modal-title').textContent = proj.title;
+            document.getElementById('modal-desc').textContent = proj.details;
+            document.getElementById('modal-tags').innerHTML = proj.tags
+                .map(t => `<span class="px-3 py-1 rounded-full glass text-xs font-mono text-accentCyan">${t}</span>`)
+                .join('');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('close-modal').addEventListener('click', closeModal);
+        document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+        document.getElementById('modal-cta').addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+        // Filter Button Logic
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('bg-accentCyan', 'text-obsidian');
+                });
+                btn.classList.add('bg-accentCyan', 'text-obsidian');
+                renderProjects(btn.dataset.filter);
+            });
+        });
+
+        // 6. 3D Card Tilt Micro-Interaction
+        function attachTilt(el) {
+            el.addEventListener('mousemove', (e) => {
+                const rect = el.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const rotateX = ((y / rect.height) - 0.5) * -8;
+                const rotateY = ((x / rect.width) - 0.5) * 8;
+                el.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.01, 1.01, 1.01)`;
+            });
+            el.addEventListener('mouseleave', () => {
+                el.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+            });
+        }
+        document.querySelectorAll('.tilt-card').forEach(attachTilt);
+        renderProjects();
+
+        // 7. Scroll Reveal Observer
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // 8. Contact Form Handler
+        document.getElementById('contact-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const toast = document.getElementById('form-toast');
+            toast.classList.remove('hidden');
+            e.target.reset();
+            setTimeout(() => toast.classList.add('hidden'), 5000);
+        });
+
+        // 9. Interactive Particle Mesh Canvas
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mouse = { x: null, y: null };
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2 + 0.5;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(0, 240, 255, 0.5)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = Math.min(65, Math.floor((canvas.width * canvas.height) / 18000));
+            for (let i = 0; i < count; i++) particles.push(new Particle());
+        }
+        initParticles();
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < 120) {
+                        ctx.strokeStyle = `rgba(139, 92, 246, ${0.15 * (1 - dist / 120)})`;
+                        ctx.lineWidth = 0.8;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+
+                if (mouse.x && mouse.y) {
+                    const mdx = particles[i].x - mouse.x;
+                    const mdy = particles[i].y - mouse.y;
+                    const mdist = Math.hypot(mdx, mdy);
+                    if (mdist < 150) {
+                        ctx.strokeStyle = `rgba(0, 240, 255, ${0.25 * (1 - mdist / 150)})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(mouse.x, mouse.y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateCanvas);
+        }
+        animateCanvas();
+    </script>
+</body>
+</html>
